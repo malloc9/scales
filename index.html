@@ -27,11 +27,26 @@
           <p id="scale-notes" class="notes"></p>
         </div>
 
+        <div class="controls view-controls">
+          <div id="view" class="seg-ctl" role="radiogroup" aria-label="Instrument"></div>
+          <label id="labels-wrap">Labels
+            <select id="labels">
+              <option value="notes">Note names</option>
+              <option value="degrees">Degrees</option>
+            </select>
+          </label>
+        </div>
         <div id="keyboard" class="keyboard-wrap"></div>
 
         <h4>Intervals from root</h4>
         <div id="strip" class="strip"></div>
         <p class="formula-line">Steps: <span id="formula"></span></p>
+
+        <h4>Circle of fifths</h4>
+        <div class="circle-block">
+          <div id="circle" class="circle-wrap"></div>
+          <div id="circle-info" class="circle-info"></div>
+        </div>
 
         <div id="diatonic">
           <h4>Chords in this scale</h4>

@@ -1,6 +1,8 @@
 import './style.css';
 import { playChord, playNote, playSequence } from './audio';
 import { FAMILIES, SCALE_BY_ID } from './catalog';
+import { keySignature, parentMajor, relativeMinor, renderCircle, signatureText } from './circle';
+import { INSTRUMENTS, renderFretboard, type FretLabels } from './fretboard';
 import { renderKeyboard } from './keyboard';
 import {
   CHORD_QUALITIES,
@@ -27,9 +29,14 @@ interface ChordInput {
   quality: string;
 }
 
+type View = 'piano' | 'guitar' | 'bass';
+const VIEWS: [View, string][] = [['piano', 'Piano'], ['guitar', 'Guitar'], ['bass', 'Bass']];
+
 interface State {
   root: string;
   scale: string;
+  view: View;
+  labels: FretLabels;
   chords: ChordInput[];
 }
 
@@ -45,15 +52,20 @@ function readState(): State {
       return { root: r, quality: q ?? 'maj' };
     })
     .filter((c) => ROOTS.includes(c.root) && CHORD_QUALITIES.some((q) => q.id === c.quality));
+  const view = p.get('view') as View;
   return {
     root: ROOTS.includes(root) ? root : 'C',
     scale: SCALE_BY_ID[scale] ? scale : 'major',
+    view: VIEWS.some(([v]) => v === view) ? view : 'piano',
+    labels: p.get('labels') === 'degrees' ? 'degrees' : 'notes',
     chords,
   };
 }
 
 function writeState() {
   const p = new URLSearchParams({ root: state.root, scale: state.scale });
+  if (state.view !== 'piano') p.set('view', state.view);
+  if (state.labels !== 'notes') p.set('labels', state.labels);
   if (state.chords.length) p.set('chords', state.chords.map((c) => `${c.root}:${c.quality}`).join(','));
   history.replaceState(null, '', `?${p}`);
 }
@@ -121,6 +133,25 @@ function initVisualizerControls() {
     renderVisualizer();
   });
 
+  const viewCtl = $('view');
+  for (const [v, label] of VIEWS) {
+    viewCtl.append(
+      h('button', {
+        type: 'button', role: 'radio', 'data-view': v,
+        onclick: () => {
+          state.view = v;
+          renderVisualizer();
+        },
+      }, label),
+    );
+  }
+  const labelsSel = $('labels') as HTMLSelectElement;
+  labelsSel.value = state.labels;
+  labelsSel.addEventListener('change', () => {
+    state.labels = labelsSel.value as FretLabels;
+    renderVisualizer();
+  });
+
   $('play-scale').addEventListener('click', () => playSequence(scaleMidis(buildScale(state.root, state.scale))));
 }
 
@@ -137,7 +168,15 @@ function renderVisualizer() {
   $('scale-notes').textContent = scale.notes.map((n) => prettyNote(n.note)).join('  ');
   $('formula').textContent = stepFormula(scale).join(' – ');
 
-  $('keyboard').replaceChildren(renderKeyboard(scale));
+  for (const b of $('view').querySelectorAll('button')) {
+    b.setAttribute('aria-checked', String(b.dataset.view === state.view));
+  }
+  $('labels-wrap').hidden = state.view === 'piano';
+  $('keyboard').replaceChildren(
+    state.view === 'piano' ? renderKeyboard(scale) : renderFretboard(scale, INSTRUMENTS[state.view], state.labels),
+  );
+
+  renderCircleBlock(scale);
 
   // 12-cell chromatic strip starting at the root
   const byChroma = new Map(scale.notes.map((n) => [n.chroma, n]));
@@ -177,6 +216,36 @@ function renderVisualizer() {
     );
     $('diatonic-table').replaceChildren(table);
   }
+}
+
+function renderCircleBlock(scale: Scale) {
+  $('circle').replaceChildren(
+    renderCircle(scale, (root, id) => {
+      state.root = root;
+      state.scale = id;
+      renderVisualizer();
+    }),
+  );
+  const parent = parentMajor(scale);
+  const name = `${prettyNote(scale.root)} ${scale.def.name}`;
+  const info: Node[] = [];
+  if (parent) {
+    const sig = signatureText(keySignature(parent));
+    const rel = `${prettyNote(relativeMinor(parent))} minor`;
+    info.push(
+      h('p', {}, h('strong', {}, name), ` uses the notes of `, h('strong', {}, `${prettyNote(parent)} major`),
+        ` / ${rel} — key signature ${sig}.`),
+      h('p', { class: 'muted' }, 'Neighbouring keys differ by one note: clockwise adds a ♯ (or removes a ♭), counter-clockwise adds a ♭.'),
+    );
+  } else {
+    info.push(
+      h('p', {}, h('strong', {}, name), ' is not a diatonic mode, so it has no single key signature.'),
+    );
+  }
+  info.push(
+    h('p', { class: 'muted' }, 'Filled segments are the notes of the scale; the root is marked in red. Click a key to show it.'),
+  );
+  $('circle-info').replaceChildren(...info);
 }
 
 // ---------- suggestor ----------

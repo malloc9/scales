@@ -12,6 +12,9 @@
   --black-key: #26262a;
   --white-in: #c9dafa;
   --white-root: #f6c7bb;
+  --fret-bg: #efe6d6;
+  --fret-wire: #a8a39a;
+  --string: #7b746a;
   --radius: 10px;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
@@ -33,6 +36,9 @@
     --black-key: #0b0b0d;
     --white-in: #a9c4f6;
     --white-root: #f3ab98;
+    --fret-bg: #2b2621;
+    --fret-wire: #6d665d;
+    --string: #b3aca2;
   }
 }
 
@@ -91,6 +97,54 @@ button.secondary { color: var(--muted); }
 .key .name { font-weight: 700; }
 .key .deg { opacity: 0.75; }
 .key:active rect { filter: brightness(0.85); }
+
+/* view switch */
+.seg-ctl { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg-ctl button { border: none; border-radius: 0; padding: 6px 14px; }
+.seg-ctl button + button { border-left: 1px solid var(--border); }
+.seg-ctl button[aria-checked='true'] { background: var(--accent); color: #fff; }
+[hidden] { display: none !important; }
+
+/* fretboard */
+.fretboard { width: 100%; min-width: 700px; height: auto; display: block; user-select: none; }
+.fretboard .board { fill: var(--fret-bg); }
+.fretboard .fret { stroke: var(--fret-wire); stroke-width: 2; }
+.fretboard .nut { stroke: var(--text); stroke-width: 6; }
+.fretboard .string { stroke: var(--string); }
+.fretboard .inlay { fill: var(--fret-wire); opacity: 0.45; }
+.fretboard text { text-anchor: middle; font-size: 12px; fill: var(--muted); pointer-events: none; }
+.fretboard .string-name { text-anchor: start; font-weight: 600; }
+.fretboard .fret-num.marked { fill: var(--text); font-weight: 600; }
+.fretboard .hit { fill: transparent; }
+.fretboard .pos { cursor: pointer; }
+.fretboard .dot { fill: var(--accent); stroke: var(--panel); stroke-width: 1.5; }
+.fretboard .root .dot { fill: var(--root); }
+.fretboard .dot-label { fill: #fff; font-size: 10.5px; font-weight: 700; }
+.fretboard .pos:active .dot { filter: brightness(0.85); }
+.fretboard .pos:focus-visible { outline: none; }
+.fretboard .pos:focus-visible .dot { stroke: var(--text); stroke-width: 3; }
+
+/* circle of fifths */
+.circle-block { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
+.circle-wrap { flex: 0 1 320px; min-width: 240px; }
+.circle-info { flex: 1 1 260px; }
+.circle-info p { margin: 0 0 8px; }
+.circle { width: 100%; height: auto; display: block; user-select: none; }
+.circle .seg { cursor: pointer; }
+.circle .seg path { fill: var(--panel); stroke: var(--border); stroke-width: 1; }
+.circle .seg.minor path { fill: var(--bg); }
+.circle .seg.in path { fill: var(--accent-soft); }
+.circle .seg.root path { fill: var(--root-soft); }
+.circle .seg.key path { stroke: var(--accent); stroke-width: 3; }
+.circle .seg:hover path { filter: brightness(0.94); }
+.circle .seg:focus-visible { outline: none; }
+.circle .seg:focus-visible path { stroke: var(--text); stroke-width: 3; }
+.circle text { text-anchor: middle; fill: var(--text); pointer-events: none; font-size: 15px; font-weight: 600; }
+.circle .minor text { font-size: 12px; font-weight: 500; }
+.circle text.small { font-size: 10.5px; }
+.circle .root text { fill: var(--root); font-weight: 800; }
+.circle .center .big { font-size: 15px; font-weight: 700; }
+.circle .center .sub { font-size: 12px; fill: var(--muted); font-weight: 500; }
 
 /* chromatic strip */
 .strip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
