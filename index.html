@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Scales — visualizer & suggestor</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎹</text></svg>" />
+  </head>
+  <body>
+    <header class="site">
+      <h1>Scales</h1>
+      <p class="muted">Pick a root and a scale to see its notes, or build chords to find scales that fit.</p>
+    </header>
+
+    <main>
+      <section id="visualizer" class="panel">
+        <h2>Scale visualizer</h2>
+        <div class="controls">
+          <label>Root <select id="root"></select></label>
+          <label>Scale <select id="scale"></select></label>
+          <button id="play-scale" type="button">▶ Play scale</button>
+        </div>
+
+        <div class="scale-head">
+          <h3 id="scale-title"></h3>
+          <p id="scale-notes" class="notes"></p>
+        </div>
+
+        <div id="keyboard" class="keyboard-wrap"></div>
+
+        <h4>Intervals from root</h4>
+        <div id="strip" class="strip"></div>
+        <p class="formula-line">Steps: <span id="formula"></span></p>
+
+        <div id="diatonic">
+          <h4>Chords in this scale</h4>
+          <div id="diatonic-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="suggestor" class="panel">
+        <h2>Scale suggestor</h2>
+        <p class="muted">Add the chords you are using. Scales containing every chord tone are listed with each chord's numeral.</p>
+        <ol id="chord-list" class="chord-list"></ol>
+        <div class="controls">
+          <button id="add-chord" type="button">+ Add chord</button>
+          <button id="play-progression" type="button">▶ Play chords</button>
+          <button id="clear-chords" type="button" class="secondary">Clear</button>
+        </div>
+        <div id="results"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
